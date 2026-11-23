@@ -1,0 +1,7 @@
+{
+  "name": "regex_filter",
+  "parameter": {
+    "columnIndex": 1,
+    "paras": ["save", "^[A-Z]{2}[0-9]+$"]
+  }
+}

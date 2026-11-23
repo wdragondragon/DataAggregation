@@ -1,6 +1,7 @@
 过滤
 range_number_filter       值区间过滤
 string_operation_filter    枚举值过滤
+regex_filter    正则表达式过滤
 number_operation_filter 数字过滤
 date_operation_filter       日期过滤
 null_value_filter	空值过滤
