@@ -1,0 +1,57 @@
+job-plugins/transformer/regex_filter/src/test/java/com/jdragon/aggregation/transformer/impl/RegexFilterPackagedIT.java
+  s_750d3563fcafb4::t_006da23ea44a41 1-274
+job-plugins/transformer/regex_filter/src/main/java/com/jdragon/aggregation/transformer/impl/RegexFilter.java
+  s_750d3563fcafb4::t_95d0a6f3b48fc3 1-68
+job-plugins/transformer/regex_filter/src/main/resources/transformer.json
+  s_750d3563fcafb4::t_95d0a6f3b48fc3 1-6
+job-plugins/transformer/regex_filter/README.md
+  s_750d3563fcafb4::t_95d0a6f3b48fc3 1-36
+.gitattributes
+  s_962863b8c007c8::t_aadff5421107f0 1
+job-plugins/transformer/transformer.txt
+  s_750d3563fcafb4::t_95d0a6f3b48fc3 4
+job-plugins/transformer/regex_filter/src/test/java/com/jdragon/aggregation/transformer/impl/RegexFilterTest.java
+  s_750d3563fcafb4::t_29f55b22d6f56c 1-188
+job-plugins/transformer/regex_filter/src/main/resources/plugin_job_template.json
+  s_750d3563fcafb4::t_95d0a6f3b48fc3 1-7
+job-plugins/transformer/pom.xml
+  s_750d3563fcafb4::t_95d0a6f3b48fc3 24
+job-plugins/transformer/regex_filter/pom.xml
+  s_261d96f6e6b0ec::t_7cd02d4ea22cb8 1-82
+job-plugins/transformer/regex_filter/src/main/assembly/package-zip.xml
+  s_261d96f6e6b0ec::t_5804f2ab339db5 1-24
+job-plugins/transformer/regex_filter/src/main/assembly/package.xml
+  s_261d96f6e6b0ec::t_3f9eff14fdc5dd 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "67b836015755ca60845c230975807d2897b90931",
+  "prompts": {},
+  "sessions": {
+    "s_261d96f6e6b0ec": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1ae77-b9b9-7101-87ca-062b124fc0d8",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    },
+    "s_750d3563fcafb4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a1cfcf-fe0a-7630-a99f-06223bba430f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    },
+    "s_962863b8c007c8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20661-936c-76b0-86b2-35283d904863",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    }
+  }
+}
