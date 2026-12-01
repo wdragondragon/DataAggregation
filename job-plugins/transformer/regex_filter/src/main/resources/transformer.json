@@ -1,0 +1,6 @@
+{
+  "name": "regex_filter",
+  "class": "com.jdragon.aggregation.transformer.impl.RegexFilter",
+  "description": "使用 Java 正则表达式整段匹配并保留或过滤整条记录",
+  "developer": "jdragon"
+}

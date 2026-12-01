@@ -21,6 +21,7 @@
         <module>trim_spaces_str</module>
         <module>range_number_filter</module>
         <module>string_operation_filter</module>
+        <module>regex_filter</module>
         <module>number_operation_filter</module>
         <module>null_value_filter</module>
         <module>null_value_replace</module>
@@ -37,6 +38,7 @@
         <module>3des_str</module>
         <module>des_str</module>
         <module>aes_str</module>
+        <module>base64_str</module>
         <module>underline_toCamel_str</module>
         <module>value_filter</module>
         <module>replace_str</module>
