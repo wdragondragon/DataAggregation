@@ -4,3 +4,6 @@
 [submodule "data-aggregation-studio"]
 	path = data-aggregation-studio
 	url = https://github.com/wdragondragon/data-aggregation-studio.git
+[submodule "data-aggregation-mcp"]
+	path = data-aggregation-mcp
+	url = https://github.com/wdragondragon/data-aggregation-mcp.git
