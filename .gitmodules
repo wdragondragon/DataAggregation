@@ -7,3 +7,4 @@
 [submodule "data-aggregation-mcp"]
 	path = data-aggregation-mcp
 	url = https://github.com/wdragondragon/data-aggregation-mcp.git
+	branch = master
