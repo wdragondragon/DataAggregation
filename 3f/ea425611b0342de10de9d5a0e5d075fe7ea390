@@ -1,0 +1,179 @@
+job-plugins/transformer/aes_str/src/main/java/com/jdragon/aggregation/transformer/impl/AesStr.java
+  s_2270677ca6db0d::t_003fc380f1becd 67,87-90,94
+  s_2270677ca6db0d::t_32b15084a62618 12,16-17,35-40,52,58
+plugins-loader-center/src/test/java/com/jdragon/aggregation/pluginloader/runtime/TransformerDescriptorTest.java
+  s_2270677ca6db0d::t_962e4a010b8d2b 1-72
+core/src/test/java/com/jdragon/aggregation/core/job/LegacyExternalJobCompatibilityTest.java
+  s_2270677ca6db0d::t_d3c951a0629339 81-93
+  s_2270677ca6db0d::t_f955ba8097da41 60-63
+  s_2270677ca6db0d::t_8141d2bbd28844 100
+  s_2270677ca6db0d::t_1b8d9a35797207 1-59,64-80,94-99,101-164
+core/src/main/java/com/jdragon/aggregation/core/transport/exchanger/TransformerExchanger.java
+  s_2270677ca6db0d::t_6e1a6284605090 20,24,40,46-47,60-61,63-68,74,76-78,80-83,86-94,96-98,100-103,106,116
+  s_2270677ca6db0d::t_61e42e60f543b9 11-14,25-32,34,52-54,56,58-59,62,69-73,79,107-109
+core/src/test/java/com/jdragon/aggregation/core/job/ConcurrentTransformerJobTest.java
+  s_2270677ca6db0d::t_2c889b16e8ee32 1-168
+core/src/main/java/com/jdragon/aggregation/core/streaming/job/StreamingJobContainer.java
+  s_8182d00c8354d0::t_9aa1a524373b9e 219
+  s_2270677ca6db0d::t_6321b88b142a25 10,12,36-40,220
+job-plugins/transformer/rsa_str/src/main/java/com/jdragon/aggregation/transformer/impl/RsaStr.java
+  s_2270677ca6db0d::t_003fc380f1becd 60,63,75-78,80,85,88-89
+  s_2270677ca6db0d::t_32b15084a62618 10,13-14,32-37,49,55
+core/src/main/java/com/jdragon/aggregation/core/taskgroup/runner/ReaderRunner.java
+  s_2270677ca6db0d::t_cbb014e527aeea 60
+core/src/main/java/com/jdragon/aggregation/core/plugin/RecordGuard.java
+  s_2270677ca6db0d::t_6321b88b142a25 5,8
+  s_8182d00c8354d0::t_9aa1a524373b9e 1-4,6-7,9
+core/src/main/java/com/jdragon/aggregation/core/transformer/TransformerInvoker.java
+  s_2270677ca6db0d::t_44f5d08caf4337 1-20
+job-plugins/transformer/date_mask/src/main/java/com/jdragon/aggregation/transformer/impl/DataMask.java
+  s_2270677ca6db0d::t_f779f5fd9a18ae 32,34-37,43-48
+  s_2270677ca6db0d::t_32b15084a62618 7,11,13,16,19-22,24-31,33,38-42,49-59,61-65,67-70
+core/src/main/java/com/jdragon/aggregation/core/job/SafeTaskPluginCollector.java
+  s_2270677ca6db0d::t_6ef493ae925898 1-40
+core/src/main/java/com/jdragon/aggregation/core/utils/TransformerUtil.java
+  s_2270677ca6db0d::t_44f5d08caf4337 29-30
+  s_2270677ca6db0d::t_d2c55003353fe2 56,136
+  s_2270677ca6db0d::t_6321b88b142a25 19-23,124-130,133
+  s_2270677ca6db0d::t_cbb014e527aeea 24-28,31-42
+job-plugins/transformer/string_cut/src/main/java/com/jdragon/aggregation/transformer/impl/StringCut.java
+  s_2270677ca6db0d::t_32b15084a62618 7,11,13,15,17-20,22-29,31,36-39,42,44-48,50-61
+  s_2270677ca6db0d::t_f779f5fd9a18ae 30,32-35,40-41,43
+core/src/main/java/com/jdragon/aggregation/core/transformer/TransformerExecution.java
+  s_2270677ca6db0d::t_6321b88b142a25 19-20,29-33,36
+job-plugins/transformer/des_str/pom.xml
+  s_2270677ca6db0d::t_1d3e83de4fae71 38-43
+job-plugins/transformer/3des_str/src/main/java/com/jdragon/aggregation/transformer/impl/Des3Str.java
+  s_2270677ca6db0d::t_003fc380f1becd 59,62,74-78,80,85,88-92
+  s_2270677ca6db0d::t_32b15084a62618 9,14-15,31-36,48,54
+core/src/main/java/com/jdragon/aggregation/core/statistics/communication/Communication.java
+  s_2270677ca6db0d::t_c0d0a218418df2 57
+  s_2270677ca6db0d::t_6ef493ae925898 21,51-56,58-64
+core/src/main/java/com/jdragon/aggregation/core/job/JobContainer.java
+  s_2270677ca6db0d::t_d2c55003353fe2 84,154,353,358-360,372-373,454-470
+  s_2270677ca6db0d::t_7c5af172b2d5a2 21
+  s_2270677ca6db0d::t_c0d0a218418df2 139,143,152-153,155,361-363
+  s_2270677ca6db0d::t_6ef493ae925898 10-11,23-24,82-83,85-86,115-119,140-142,236,334,338-344,351-352,364-371,379
+core/src/main/java/com/jdragon/aggregation/core/transformer/TransformerExecutionOptions.java
+  s_2270677ca6db0d::t_90b2381ffaa6a8 1-26
+core/src/main/java/com/jdragon/aggregation/core/transformer/TransformerRuntime.java
+  s_2270677ca6db0d::t_6321b88b142a25 1-15,19-27
+  s_2270677ca6db0d::t_cbb014e527aeea 16-18
+job-plugins/transformer/sm2_str/src/main/java/com/jdragon/aggregation/transformer/impl/Sm2Str.java
+  s_2270677ca6db0d::t_32b15084a62618 9,13-14,32-37,49,55
+  s_2270677ca6db0d::t_003fc380f1becd 60,63,75-78,80,85,88-89
+job-plugins/transformer/string_cut/pom.xml
+  s_2270677ca6db0d::t_1d3e83de4fae71 33-38
+job-plugins/transformer/date_mask/src/test/java/com/jdragon/aggregation/transformer/impl/DataMaskTest.java
+  s_2270677ca6db0d::t_37da8e24db49be 1-67
+job-plugins/transformer/idea_str/src/main/java/com/jdragon/aggregation/transformer/impl/IdeaStr.java
+  s_2270677ca6db0d::t_32b15084a62618 9,14-15,31-36,48,54
+  s_2270677ca6db0d::t_003fc380f1becd 59,62,74,78,80,83-86,88-92
+job-plugins/transformer/idea_str/src/test/java/com/jdragon/aggregation/transformer/impl/IdeaStrTest.java
+  s_2270677ca6db0d::t_4f22665aa78641 1-30
+core/src/test/java/com/jdragon/aggregation/core/job/FinalTransformationJobTest.java
+  s_2270677ca6db0d::t_77f1ae373314ac 1-156
+job-plugins/transformer/string_cut/src/test/java/com/jdragon/aggregation/transformer/impl/StringCutTest.java
+  s_2270677ca6db0d::t_37da8e24db49be 1-54
+job-plugins/transformer/SHA256_str/src/main/java/com/jdragon/aggregation/transformer/impl/SHA256Str.java
+  s_2270677ca6db0d::t_32b15084a62618 8,15,33-38,48,54
+core/src/main/java/com/jdragon/aggregation/core/transformer/TransformerRegistry.java
+  s_2270677ca6db0d::t_f955ba8097da41 117-121
+core/src/main/java/com/jdragon/aggregation/core/taskgroup/runner/WriterRunner.java
+  s_2270677ca6db0d::t_cbb014e527aeea 58
+job-plugins/transformer/MD5_str/src/main/java/com/jdragon/aggregation/transformer/impl/MD5Str.java
+  s_2270677ca6db0d::t_32b15084a62618 8,13,31-36,46,52
+core/src/main/java/com/jdragon/aggregation/core/transport/exchanger/BufferedRecordTransformerExchanger.java
+  s_2270677ca6db0d::t_44f5d08caf4337 55,93-94
+  s_2270677ca6db0d::t_cbb014e527aeea 91-92,95-97,104,109
+job-plugins/transformer/des_str/src/main/java/com/jdragon/aggregation/transformer/impl/DesStr.java
+  s_2270677ca6db0d::t_003fc380f1becd 62,66,81,89
+  s_2270677ca6db0d::t_32b15084a62618 9,14-15,34-39,51,57
+job-plugins/transformer/des_str/src/test/java/com/jdragon/aggregation/transformer/impl/DesStrTest.java
+  s_2270677ca6db0d::t_09d6d41a65c5de 1-99
+core/src/test/java/com/jdragon/aggregation/core/streaming/job/StreamingJobContainerTest.java
+  s_2270677ca6db0d::t_cf6a11b27bab4b 13-14,107,109-110,115-119,125,128-151,181-182
+  s_2270677ca6db0d::t_8141d2bbd28844 15,108,111-114,120-124,126-127,152-180
+job-plugins/transformer/rsa_str/src/main/java/com/jdragon/aggregation/transformer/impl/RSAEncryption.java
+  s_2270677ca6db0d::t_f2574b39e88754 19,26,40,43,47,49-50,68,71,75,77-78
+core/src/test/java/com/jdragon/aggregation/core/job/TransformerFailurePolicyTest.java
+  s_2270677ca6db0d::t_22fe2765d30797 33,35,38-40,181-266
+  s_2270677ca6db0d::t_f478c4f9a80391 1-20,24-30,36-37,41-42,45-60,65-180,321-322
+  s_2270677ca6db0d::t_503fcc5b17399f 21-23,31-32,34,43-44,61-64,267-320
+core/src/main/java/com/jdragon/aggregation/core/transport/channel/memory/MemoryChannel.java
+  s_2270677ca6db0d::t_cbb014e527aeea 84-86
+  s_2270677ca6db0d::t_44f5d08caf4337 26,40,83
+plugins-loader-center/src/main/java/com/jdragon/aggregation/pluginloader/runtime/ResolvedPlugin.java
+  s_2270677ca6db0d::t_962e4a010b8d2b 5-9,11-14,26-28,53-105
+  s_2270677ca6db0d::t_ff001b999fe1da 106
+core/src/main/java/com/jdragon/aggregation/core/taskgroup/runner/AbstractRunner.java
+  s_2270677ca6db0d::t_cbb014e527aeea 25-36
+core/src/test/java/com/jdragon/aggregation/core/transformer/TransformerExecutionPlanTest.java
+  s_2270677ca6db0d::t_ba6aa4a4a0724a 1-9,17-30,32-49,51,77,93-94,96-98,107,109-112,115-127,133,153-154
+  s_2270677ca6db0d::t_02eb8487ff1a8c 10-16,31,50,52-76,78-92,95,99-106,108,113-114,128-132,134-152
+job-plugins/transformer/idea_str/pom.xml
+  s_2270677ca6db0d::t_bb6ec7c250c940 38
+  s_2270677ca6db0d::t_4f22665aa78641 34,37,45-50
+core/src/main/java/com/jdragon/aggregation/core/transport/record/DefaultRecord.java
+  s_8182d00c8354d0::t_02a9d197a3be8c 152-153,155
+job-plugins/transformer/3des_str/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_76169273fd29aa 5-33
+job-plugins/transformer/MD5_str/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_200aa7d19699a0 5-24
+job-plugins/transformer/SHA256_str/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_ee1884b9b232d1 5-24
+job-plugins/transformer/aes_str/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_956b67f2caf37d 5-33
+job-plugins/transformer/date_mask/pom.xml
+  s_8182d00c8354d0::t_79dfe781587103 33-38
+job-plugins/transformer/date_mask/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_7184d6ab5c218f 5-45
+job-plugins/transformer/des_str/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_c43fa7ff5d499a 5-33
+job-plugins/transformer/idea_str/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_6883aa5b18f773 5-33
+job-plugins/transformer/rsa_str/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_2bb193ed3e2e9c 5-33
+job-plugins/transformer/sm2_str/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_456cc682e9cbc6 5-33
+job-plugins/transformer/string_cut/src/main/resources/transformer.json
+  s_8182d00c8354d0::t_4fd32715552062 5-39
+commons/pom.xml
+  s_c30b4f77774d63::t_c0f2f7a7fa19d2 20-31
+commons/src/main/java/com/jdragon/aggregation/commons/transformer/TransformerContract.java
+  s_c30b4f77774d63::t_ced7e2df74f800 1-61
+plugins-loader-center/src/main/java/com/jdragon/aggregation/pluginloader/runtime/TransformerDescriptor.java
+  s_c30b4f77774d63::t_b3e1514bdf2f99 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3fea425611b0342de10de9d5a0e5d075fe7ea390",
+  "prompts": {},
+  "sessions": {
+    "s_2270677ca6db0d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731a-28c3-7d03-a22f-ad42d351313a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    },
+    "s_8182d00c8354d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a253a7-985d-7f32-8bb5-05461efc09ae",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    },
+    "s_c30b4f77774d63": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731f-7cca-72b1-a64b-1c6032c1a847",
+        "model": "unknown"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    }
+  }
+}
