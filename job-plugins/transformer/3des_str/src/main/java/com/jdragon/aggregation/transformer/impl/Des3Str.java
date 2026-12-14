@@ -6,12 +6,13 @@ import com.jdragon.aggregation.commons.element.Record;
 import com.jdragon.aggregation.commons.element.StringColumn;
 import com.jdragon.aggregation.commons.exception.AggregationException;
 import com.jdragon.aggregation.core.plugin.Transformer;
+import com.jdragon.aggregation.core.transformer.TransformerExecutionOptions;
 import com.jdragon.aggregation.transformer.TransformerErrorCode;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
+import java.nio.charset.Charset;
+import java.util.Map;
 
 /**
  * 3DES加密
@@ -27,6 +28,12 @@ public class Des3Str extends Transformer {
 
     @Override
     public Record evaluate(Record record, Object... paras) {
+        return evaluate(record, Map.of(), paras);
+    }
+
+    @Override
+    public Record evaluate(Record record, Map<String, Object> context, Object... paras) {
+        TransformerExecutionOptions options = TransformerExecutionOptions.from(context);
         int columnIndex;
         String key;
         String option;
@@ -38,21 +45,21 @@ public class Des3Str extends Transformer {
             key = paras[1].toString();
             option = paras[2].toString();
         } catch (Exception e) {
-            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "paras:" + Arrays.asList(paras).toString() + " => " + e.getMessage());
+            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "Invalid transformer parameters");
         }
 
         Column column = record.getColumn(columnIndex);
         try {
             String oriValue = column.asString();
-            if (StringUtils.isBlank(oriValue)) {
+            if (oriValue == null || (!options.transformBlankValues() && StringUtils.isBlank(oriValue))) {
                 return record;
             } else {
                 //加密操作
                 if ("encrypt".equals(option)) {
-                    oriValue = encrypt(oriValue, key);
+                    oriValue = encrypt(oriValue, key, options.charset());
                 }//解密操作
                 else if ("decrypt".equals(option)) {
-                    oriValue = decrypt(oriValue, key);
+                    oriValue = decrypt(oriValue, key, options.charset());
                 }
                 record.setColumn(columnIndex, new StringColumn(oriValue));
             }
@@ -63,27 +70,25 @@ public class Des3Str extends Transformer {
     }
 
     //加密操作
-    @SneakyThrows
     public static String encrypt(String content, String key) {
+        return encrypt(content, key, Charset.defaultCharset());
+    }
+
+    @SneakyThrows
+    private static String encrypt(String content, String key, Charset charset) {
         DESEDEEncryption desedeEncryption = new DESEDEEncryption();
-        return Base64.encode(desedeEncryption.encrypt(Base64.decode(key), content.getBytes()));
+        return Base64.encode(desedeEncryption.encrypt(Base64.decode(key), content.getBytes(charset)));
     }
 
     //解密操作
-    @SneakyThrows
     public static String decrypt(String content, String key) {
-        DESEDEEncryption desedeEncryption = new DESEDEEncryption();
-        byte[] bytes = desedeEncryption.decrypt(Base64.decode(key), Base64.decode(content));
-        return new String(bytes);
+        return decrypt(content, key, Charset.defaultCharset());
     }
 
-    public static void main(String[] args) {
-        //key 必须24位
-        String key = "123456789012345678901234";
-        key = Base64.encode(key.getBytes(StandardCharsets.UTF_8));
-        System.out.println(Arrays.toString(Base64.decode(key)));
-        String encrypt = encrypt("1", key);
-        System.out.println(encrypt);
-        System.out.println(decrypt(encrypt, key));
+    @SneakyThrows
+    private static String decrypt(String content, String key, Charset charset) {
+        DESEDEEncryption desedeEncryption = new DESEDEEncryption();
+        byte[] bytes = desedeEncryption.decrypt(Base64.decode(key), Base64.decode(content));
+        return new String(bytes, charset);
     }
 }

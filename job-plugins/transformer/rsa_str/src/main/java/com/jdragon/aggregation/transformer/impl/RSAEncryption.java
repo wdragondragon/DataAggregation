@@ -16,16 +16,14 @@ import javax.crypto.Cipher;
 
 public class RSAEncryption implements EncryptionStrategy {
     public static final String KEY_ALGORITHM = "RSA";
-    private static final int KEY_SIZE = 1024;
-    private static final int MAX_ENCRYPT_BLOCK = 117;
-    private static final int MAX_DECRYPT_BLOCK = 128;
+    private static final int KEY_SIZE = 2048;
 
     public RSAEncryption() {
     }
 
     public Map<String, Object> generateKey() throws Exception {
         KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-        keyPairGenerator.initialize(1024);
+        keyPairGenerator.initialize(KEY_SIZE);
         KeyPair keyPair = keyPairGenerator.generateKeyPair();
         RSAPublicKey publicKey = (RSAPublicKey) keyPair.getPublic();
         RSAPrivateKey privateKey = (RSAPrivateKey) keyPair.getPrivate();
@@ -39,16 +37,17 @@ public class RSAEncryption implements EncryptionStrategy {
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
         X509EncodedKeySpec x509KeySpec = new X509EncodedKeySpec(key);
         PublicKey pubKey = keyFactory.generatePublic(x509KeySpec);
-        Cipher cipher = Cipher.getInstance(keyFactory.getAlgorithm());
+        Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
         cipher.init(1, pubKey);
         int inputLen = data.length;
+        int blockSize = (((java.security.interfaces.RSAKey) pubKey).getModulus().bitLength() + 7) / 8 - 11;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int offSet = 0;
 
-        for (int i = 0; inputLen - offSet > 0; offSet = i * 117) {
+        for (int i = 0; inputLen - offSet > 0; offSet = i * blockSize) {
             byte[] cache;
-            if (inputLen - offSet > 117) {
-                cache = cipher.doFinal(data, offSet, 117);
+            if (inputLen - offSet > blockSize) {
+                cache = cipher.doFinal(data, offSet, blockSize);
             } else {
                 cache = cipher.doFinal(data, offSet, inputLen - offSet);
             }
@@ -66,16 +65,17 @@ public class RSAEncryption implements EncryptionStrategy {
         PKCS8EncodedKeySpec pkcs8KeySpec = new PKCS8EncodedKeySpec(key);
         KeyFactory keyFactory = KeyFactory.getInstance("RSA");
         PrivateKey privateKey = keyFactory.generatePrivate(pkcs8KeySpec);
-        Cipher cipher = Cipher.getInstance(keyFactory.getAlgorithm());
+        Cipher cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding");
         cipher.init(2, privateKey);
         int inputLen = data.length;
+        int blockSize = (((java.security.interfaces.RSAKey) privateKey).getModulus().bitLength() + 7) / 8;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int offSet = 0;
 
-        for (int i = 0; inputLen - offSet > 0; offSet = i * 128) {
+        for (int i = 0; inputLen - offSet > 0; offSet = i * blockSize) {
             byte[] cache;
-            if (inputLen - offSet > 128) {
-                cache = cipher.doFinal(data, offSet, 128);
+            if (inputLen - offSet > blockSize) {
+                cache = cipher.doFinal(data, offSet, blockSize);
             } else {
                 cache = cipher.doFinal(data, offSet, inputLen - offSet);
             }

@@ -6,10 +6,12 @@ import com.jdragon.aggregation.commons.element.Record;
 import com.jdragon.aggregation.commons.element.StringColumn;
 import com.jdragon.aggregation.commons.exception.AggregationException;
 import com.jdragon.aggregation.core.plugin.Transformer;
+import com.jdragon.aggregation.core.transformer.TransformerExecutionOptions;
 import com.jdragon.aggregation.transformer.TransformerErrorCode;
 import org.apache.commons.lang3.StringUtils;
 
-import java.util.Arrays;
+import java.nio.charset.Charset;
+import java.util.Map;
 
 /**
  * SM2加密
@@ -27,6 +29,12 @@ public class Sm2Str extends Transformer {
 
     @Override
     public Record evaluate(Record record, Object... paras) {
+        return evaluate(record, Map.of(), paras);
+    }
+
+    @Override
+    public Record evaluate(Record record, Map<String, Object> context, Object... paras) {
+        TransformerExecutionOptions options = TransformerExecutionOptions.from(context);
         int columnIndex;
         String key;
         String option;
@@ -38,21 +46,21 @@ public class Sm2Str extends Transformer {
             key = paras[1].toString();
             option = paras[2].toString();
         } catch (Exception e) {
-            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "paras:" + Arrays.asList(paras) + " => " + e.getMessage());
+            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "Invalid transformer parameters");
         }
 
         Column column = record.getColumn(columnIndex);
         try {
             String oriValue = column.asString();
-            if (StringUtils.isBlank(oriValue)) {
+            if (oriValue == null || (!options.transformBlankValues() && StringUtils.isBlank(oriValue))) {
                 return record;
             } else {
                 //加密操作
                 if ("encrypt".equals(option)) {
-                    oriValue = encrypt(oriValue, key);
+                    oriValue = encrypt(oriValue, key, options.charset());
                 }//解密操作
                 else if ("decrypt".equals(option)) {
-                    oriValue = decrypt(oriValue, key);
+                    oriValue = decrypt(oriValue, key, options.charset());
                 }
                 record.setColumn(columnIndex, new StringColumn(oriValue));
             }
@@ -64,22 +72,20 @@ public class Sm2Str extends Transformer {
 
     //加密操作
     private static String encrypt(String oriValue, String publicKey) throws Exception {
+        return encrypt(oriValue, publicKey, Charset.defaultCharset());
+    }
+
+    private static String encrypt(String oriValue, String publicKey, Charset charset) throws Exception {
         //公钥加密
-        return Base64.encode(sm2Encryption.encrypt(Base64.decode(publicKey), oriValue.getBytes()));
+        return Base64.encode(sm2Encryption.encrypt(Base64.decode(publicKey), oriValue.getBytes(charset)));
     }
 
     //解密操作
     private static String decrypt(String oriValue, String privateKey) throws Exception {
-        return new String(sm2Encryption.decrypt(Base64.decode(privateKey), Base64.decode(oriValue)));
+        return decrypt(oriValue, privateKey, Charset.defaultCharset());
     }
 
-
-    public static void main(String[] args) throws Exception {
-        String publicKey = "BBgTjMbYodFgkiA2LRJSeA5fz068WRqo5M7xUMJZ8r0t+3EEZfnyv45p9pYUz2Nu0pINkeev5SvWEo1E2AZhx5k=";
-        String privateKey = "AN8yg1c/wjyPt3bvD8OXoaQnfxTpo+8GjRl7ZDQ8Axda";
-        String oriValue = encrypt("123", publicKey);
-        System.out.println(oriValue);
-        oriValue = decrypt(oriValue, privateKey);
-        System.out.println(oriValue);
+    private static String decrypt(String oriValue, String privateKey, Charset charset) throws Exception {
+        return new String(sm2Encryption.decrypt(Base64.decode(privateKey), Base64.decode(oriValue)), charset);
     }
 }

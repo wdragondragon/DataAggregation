@@ -7,7 +7,9 @@ import com.jdragon.aggregation.core.enums.State;
 import com.jdragon.aggregation.core.job.JobContainer;
 import com.jdragon.aggregation.core.plugin.CustomPluginCreator;
 import com.jdragon.aggregation.core.plugin.PluginType;
+import com.jdragon.aggregation.core.plugin.RecordGuard;
 import com.jdragon.aggregation.core.plugin.Transformer;
+import com.jdragon.aggregation.core.transformer.TransformerRuntime;
 import com.jdragon.aggregation.core.statistics.communication.Communication;
 import com.jdragon.aggregation.core.transport.record.DefaultRecord;
 import com.jdragon.aggregation.pluginloader.type.IPluginType;
@@ -31,6 +33,11 @@ public class StreamingJobContainer {
     private final Map<IPluginType, CustomPluginCreator> customJobPlugins =
             new LinkedHashMap<IPluginType, CustomPluginCreator>();
     private final List<Transformer> customTransformers = new ArrayList<Transformer>();
+    private RecordGuard recordGuard;
+    private TransformerRuntime transformerRuntime;
+
+    public void setRecordGuard(RecordGuard guard) { recordGuard = guard; }
+    public void setTransformerRuntime(TransformerRuntime runtime) { transformerRuntime = runtime; }
     private final Map<String, Object> runContext = new LinkedHashMap<String, Object>();
     private final AtomicBoolean started = new AtomicBoolean(false);
     private final AtomicBoolean stopRequested = new AtomicBoolean(false);
@@ -209,6 +216,8 @@ public class StreamingJobContainer {
     private Communication executeBoundedBatch(StreamingBatch batch) {
         Configuration batchConfiguration = resolveBatchVariables(configuration, batch);
         JobContainer batchContainer = new JobContainer(batchConfiguration);
+        batchContainer.setRecordGuard(recordGuard);
+        batchContainer.setTransformerRuntime(transformerRuntime);
         currentBatchContainer = batchContainer;
         for (Map.Entry<IPluginType, CustomPluginCreator> entry : customJobPlugins.entrySet()) {
             if (entry.getKey() != PluginType.READER) {

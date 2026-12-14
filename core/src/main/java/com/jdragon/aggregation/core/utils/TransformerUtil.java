@@ -16,7 +16,30 @@ public class TransformerUtil {
     private static final Logger LOG = LoggerFactory.getLogger(TransformerUtil.class);
 
     public static List<TransformerExecution> buildTransformerInfo(Configuration taskConfig, List<Transformer> extraTransformer) {
-        List<Configuration> tfConfigs = taskConfig.getListConfiguration(ParamsKey.JOB_TRANSFORMER);
+        return buildTransformerInfo(taskConfig, extraTransformer, null);
+    }
+
+    public static List<TransformerExecution> buildTransformerInfo(Configuration taskConfig,
+            List<Transformer> extraTransformer, TransformerRuntime runtime) {
+        boolean strict = runtime != null;
+        try {
+            if (runtime != null) runtime.initialize();
+            List<Configuration> configs = taskConfig.getListConfiguration(ParamsKey.JOB_TRANSFORMER);
+            if (configs != null && !strict) {
+                strict = configs.stream().anyMatch(c -> c.get("failurePolicy") != null
+                        && !"COLLECT_DIRTY".equals(c.get("failurePolicy")));
+            }
+            List<TransformerExecution> result = compile(configs, extraTransformer, runtime);
+            if (runtime != null) runtime.verify(result.size());
+            return result;
+        } catch (RuntimeException | LinkageError failure) {
+            if (strict) throw new IllegalStateException("Transformer initialization failed");
+            throw failure;
+        }
+    }
+
+    private static List<TransformerExecution> compile(List<Configuration> tfConfigs,
+            List<Transformer> extraTransformer, TransformerRuntime runtime) {
         if (tfConfigs == null || tfConfigs.isEmpty()) {
             return new ArrayList<>();
         }
@@ -30,7 +53,7 @@ public class TransformerUtil {
         for (Configuration configuration : tfConfigs) {
             String functionName = configuration.getString("name");
             if (StringUtils.isEmpty(functionName)) {
-                throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_CONFIGURATION_ERROR, "config=" + configuration.toJSON());
+                throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_CONFIGURATION_ERROR, "Transformer name is required");
             }
 
             if (functionName.equals("dx_groovy") && functionNames.contains("dx_groovy")) {
@@ -98,14 +121,19 @@ public class TransformerUtil {
             }
             transformerExecutionParas.setTContext(configuration.getMap(ParamsKey.TRANSFORMER_PARAMETER_CONTEXT));
 
-            TransformerExecution transformerExecution = new TransformerExecution(transformerInfo, transformerExecutionParas);
+            TransformerFailurePolicy policy;
+            try {
+                policy = TransformerFailurePolicy.valueOf(configuration.getString("failurePolicy", "COLLECT_DIRTY"));
+            } catch (IllegalArgumentException invalid) {
+                throw new IllegalArgumentException("Unknown transformer failurePolicy at step " + i);
+            }
+            TransformerExecution transformerExecution = new TransformerExecution(transformerInfo, transformerExecutionParas, policy);
 
             transformerExecution.genFinalParas();
+            if (runtime != null) runtime.bind(i, transformerExecution);
             result.add(transformerExecution);
             i++;
-            LOG.info(String.format(" %s of transformer init success. name=%s, isNative=%s parameter = %s"
-                    , i, transformerInfo.getTransformer().getTransformerName()
-                    , transformerInfo.isNative(), configuration.getConfiguration("parameter")));
+            LOG.info("Transformer initialized: name={}, native={}", transformerInfo.getTransformer().getTransformerName(), transformerInfo.isNative());
         }
 
 

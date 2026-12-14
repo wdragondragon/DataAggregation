@@ -22,6 +22,18 @@ public class AbstractRunner implements Runnable {
     private long jobId;
 
     private Communication runnerCommunication;
+    private boolean suppressDirtyRecords;
+
+    protected void failPlugin(String plugin, Throwable failure) {
+        Communication communication = getRunnerCommunication();
+        if (communication != null && communication.getState() == State.KILLED) return;
+        if (communication != null && (suppressDirtyRecords || communication.getState() == State.FAILED)) {
+            communication.failSafely(plugin + " execution failed");
+            return;
+        }
+        log.error(plugin + " runner failed", failure);
+        markFail(failure);
+    }
 
     public AbstractRunner(AbstractJobPlugin plugin) {
         this.plugin = plugin;

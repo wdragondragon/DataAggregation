@@ -6,12 +6,13 @@ import com.jdragon.aggregation.commons.element.Record;
 import com.jdragon.aggregation.commons.element.StringColumn;
 import com.jdragon.aggregation.commons.exception.AggregationException;
 import com.jdragon.aggregation.core.plugin.Transformer;
+import com.jdragon.aggregation.core.transformer.TransformerExecutionOptions;
 import com.jdragon.aggregation.transformer.TransformerErrorCode;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
+import java.nio.charset.Charset;
+import java.util.Map;
 
 /**
  * @Author jdragon
@@ -27,6 +28,12 @@ public class IdeaStr extends Transformer {
 
     @Override
     public Record evaluate(Record record, Object... paras) {
+        return evaluate(record, Map.of(), paras);
+    }
+
+    @Override
+    public Record evaluate(Record record, Map<String, Object> context, Object... paras) {
+        TransformerExecutionOptions options = TransformerExecutionOptions.from(context);
         int columnIndex;
         String key;
         String option;
@@ -38,21 +45,21 @@ public class IdeaStr extends Transformer {
             key = paras[1].toString();
             option = paras[2].toString();
         } catch (Exception e) {
-            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "paras:" + Arrays.asList(paras).toString() + " => " + e.getMessage());
+            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "Invalid transformer parameters");
         }
 
         Column column = record.getColumn(columnIndex);
         try {
             String oriValue = column.asString();
-            if (StringUtils.isBlank(oriValue)) {
+            if (oriValue == null || (!options.transformBlankValues() && StringUtils.isBlank(oriValue))) {
                 return record;
             } else {
                 //加密操作
                 if ("encrypt".equals(option)) {
-                    oriValue = encrypt(oriValue, key);
+                    oriValue = encrypt(oriValue, key, options.charset());
                 }//解密操作
                 else if ("decrypt".equals(option)) {
-                    oriValue = decrypt(oriValue, key);
+                    oriValue = decrypt(oriValue, key, options.charset());
                 }
                 record.setColumn(columnIndex, new StringColumn(oriValue));
             }
@@ -63,29 +70,25 @@ public class IdeaStr extends Transformer {
     }
 
     //加密操作
-    @SneakyThrows
     public static String encrypt(String content, String key) {
+        return encrypt(content, key, Charset.defaultCharset());
+    }
+
+    @SneakyThrows
+    private static String encrypt(String content, String key, Charset charset) {
         IDEAEncryption ideaEncryption = new IDEAEncryption();
-        return Base64.encode(ideaEncryption.encrypt(Base64.decode(key), content.getBytes()));
+        return Base64.encode(ideaEncryption.encrypt(Base64.decode(key), content.getBytes(charset)));
     }
 
     //解密操作
-    @SneakyThrows
     public static String decrypt(String content, String key) {
-        IDEAEncryption ideaEncryption = new IDEAEncryption();
-        byte[] bytes = ideaEncryption.decrypt(Base64.decode(key), Base64.decode(content));
-        return new String(bytes);
+        return decrypt(content, key, Charset.defaultCharset());
     }
 
-    public static void main(String[] args) {
-        //key 16位
-        String key = Base64.encode("1234567890123456".getBytes(StandardCharsets.UTF_8));
-        String content = "1";
-        String encrypt = encrypt(content, key);
-        System.out.println(encrypt);
-
-        String decrypt = decrypt(encrypt, key);
-        System.out.println(decrypt);
-
+    @SneakyThrows
+    private static String decrypt(String content, String key, Charset charset) {
+        IDEAEncryption ideaEncryption = new IDEAEncryption();
+        byte[] bytes = ideaEncryption.decrypt(Base64.decode(key), Base64.decode(content));
+        return new String(bytes, charset);
     }
 }

@@ -52,7 +52,7 @@ public class BufferedRecordTransformerExchanger extends TransformerExchanger imp
         this.buffer = new ArrayList<Record>(bufferSize);
 
         //channel的queue默认大小为8M，原来为64M
-        this.byteCapacity = 8 * 1024 * 1024;
+        this.byteCapacity = Math.min(8 * 1024 * 1024, channel.getByteCapacity());
 
         try {
             BufferedRecordTransformerExchanger.RECORD_CLASS = ((Class<? extends Record>) Class
@@ -88,18 +88,25 @@ public class BufferedRecordTransformerExchanger extends TransformerExchanger imp
             return;
         }
 
-        boolean isFull = (this.bufferIndex >= this.bufferSize || this.memoryBytes.get() + record.getMemorySize() > this.byteCapacity);
+        int bytes = record.getMemorySize();
+        // A transformed row may have expanded beyond the capacity of an empty channel.
+        if (bytes < 0 || bytes > byteCapacity) {
+            doStat();
+            throw currentCommunication.failSafely("Transformed record exceeds channel capacity");
+        }
+        boolean isFull = bufferIndex >= bufferSize || memoryBytes.get() > byteCapacity - bytes;
         if (isFull) {
             flush();
         }
 
         this.buffer.add(record);
         this.bufferIndex++;
-        memoryBytes.addAndGet(record.getMemorySize());
+        memoryBytes.addAndGet(bytes);
     }
 
     @Override
     public void flush() {
+        requireActive();
         if (shutdown) {
             throw AggregationException.asException(CommonErrorCode.SHUT_DOWN_TASK, "");
         }

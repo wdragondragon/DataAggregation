@@ -114,6 +114,11 @@ public class TransformerRegistry {
             return null;
         }
         TransformerInfo nativeTransformer = nativeTransformers.get(transformerName);
+        // GroovyTransformer lazily compiles the first script it sees. Share the registration,
+        // but keep that compiled script local to one execution, including across concurrent jobs.
+        if (nativeTransformer != null && nativeTransformer.getTransformer() instanceof GroovyTransformer) {
+            return buildTransformerInfo(new GroovyTransformer(), true, nativeTransformer.getClassLoader());
+        }
         if (nativeTransformer != null || transformerName.startsWith("dx_")) {
             return nativeTransformer;
         }

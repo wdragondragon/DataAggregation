@@ -5,13 +5,14 @@ import com.jdragon.aggregation.commons.element.Record;
 import com.jdragon.aggregation.commons.element.StringColumn;
 import com.jdragon.aggregation.commons.exception.AggregationException;
 import com.jdragon.aggregation.core.plugin.Transformer;
+import com.jdragon.aggregation.core.transformer.TransformerExecutionOptions;
 import com.jdragon.aggregation.transformer.TransformerErrorCode;
 import org.apache.commons.lang3.StringUtils;
 
 import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.Arrays;
+import java.util.Map;
 
 /**
  * <p>
@@ -22,7 +23,6 @@ import java.util.Arrays;
  * @since 2026/3/27
  */
 public class SHA256Str extends Transformer {
-   int columnIndex;
 
    public SHA256Str() {
       super.setTransformerName("SHA256_str");
@@ -30,6 +30,12 @@ public class SHA256Str extends Transformer {
 
    @Override
    public Record evaluate(Record record, Object... paras) {
+      return evaluate(record, Map.of(), paras);
+   }
+
+   @Override
+   public Record evaluate(Record record, Map<String, Object> context, Object... paras) {
+      TransformerExecutionOptions options = TransformerExecutionOptions.from(context);
       int columnIndex;
       String key;
       try {
@@ -39,13 +45,13 @@ public class SHA256Str extends Transformer {
          columnIndex = (Integer) paras[0];
          key = paras[1].toString();
       } catch (Exception e) {
-         throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "paras:" + Arrays.asList(paras).toString() + " => " + e.getMessage());
+         throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "Invalid transformer parameters");
       }
 
       Column column = record.getColumn(columnIndex);
       try {
          String oriValue = column.asString();
-         if (StringUtils.isBlank(oriValue)) {
+         if (oriValue == null || (!options.transformBlankValues() && StringUtils.isBlank(oriValue))) {
             return record;
          } else {
             if (StringUtils.isBlank(key)) {

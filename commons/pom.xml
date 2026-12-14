@@ -17,6 +17,18 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <build>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <!-- Bundle only schemas, never plugin classes, for offline parameter binding. -->
+            <resource>
+                <directory>../job-plugins/transformer</directory>
+                <includes><include>*/src/main/resources/transformer.json</include></includes>
+                <targetPath>META-INF/aggregation/transformers</targetPath>
+            </resource>
+        </resources>
+    </build>
+
     <dependencies>
         <dependency>
             <groupId>org.apache.commons</groupId>

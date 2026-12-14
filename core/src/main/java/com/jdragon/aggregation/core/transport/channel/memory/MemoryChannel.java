@@ -23,6 +23,7 @@ public class MemoryChannel extends Channel {
     private final AtomicInteger memoryBytes = new AtomicInteger(0);
 
     private final ArrayBlockingQueue<Record> queue;
+    private final int capacity;
 
     private final ReentrantLock lock;
 
@@ -36,6 +37,7 @@ public class MemoryChannel extends Channel {
 
     public MemoryChannel(int bufferSize, int capacity) {
         this.queue = new ArrayBlockingQueue<>(capacity);
+        this.capacity = capacity;
         this.bufferSize = bufferSize;
 
         lock = new ReentrantLock();
@@ -78,7 +80,10 @@ public class MemoryChannel extends Channel {
             lock.lockInterruptibly();
             locked = true;
             int bytes = getRecordBytes(rs);
-            while (memoryBytes.get() + bytes > this.byteCapacity || rs.size() > this.queue.remainingCapacity()) {
+            if (bytes < 0 || bytes > byteCapacity || rs.size() > capacity) {
+                throw getCommunication().failSafely("Batch exceeds channel capacity");
+            }
+            while (memoryBytes.get() > byteCapacity - bytes || rs.size() > this.queue.remainingCapacity()) {
                 notInsufficient.await(200L, TimeUnit.MILLISECONDS);
             }
             this.queue.addAll(rs);

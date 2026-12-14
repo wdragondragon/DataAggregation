@@ -99,6 +99,7 @@ public class SM2Encryption implements EncryptionStrategy {
     }
 
     public byte[] encrypt(byte[] key, byte[] data) throws Exception {
+        if (data.length == 0) return new byte[0];
         ECPoint publicKey = curve.decodePoint(key);
 
         byte[] C1Buffer;
@@ -367,6 +368,7 @@ public class SM2Encryption implements EncryptionStrategy {
     }
 
     public byte[] decrypt(byte[] key, byte[] data) throws Exception {
+        if (data.length == 0) return new byte[0];
         BigInteger privateKey = new BigInteger(key);
         byte[] C1Byte = new byte[65];
         System.arraycopy(data, 0, C1Byte, 0, C1Byte.length);

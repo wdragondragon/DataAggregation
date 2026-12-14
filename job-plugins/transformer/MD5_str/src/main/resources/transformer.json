@@ -2,5 +2,23 @@
   "name": "MD5_str",
   "class": "com.jdragon.aggregation.transformer.impl.MD5Str",
   "description": "",
-  "developer": "jdragon"
+  "developer": "jdragon",
+  "contractVersion": "1.0",
+  "parameters": [
+    {
+      "name": "key",
+      "type": "STRING",
+      "sensitive": true,
+      "required": false
+    }
+  ],
+  "capabilities": {
+    "category": "HASH",
+    "reversible": false,
+    "inputType": "STRING",
+    "outputType": "STRING",
+    "nullValues": "PRESERVE",
+    "blankValuePolicy": "SKIP",
+    "charset": "DEFAULT"
+  }
 }

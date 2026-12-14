@@ -2,5 +2,32 @@
   "name": "rsa_str",
   "class": "com.jdragon.aggregation.transformer.impl.RsaStr",
   "description": "",
-  "developer": "jdragon"
+  "developer": "jdragon",
+  "contractVersion": "1.0",
+  "parameters": [
+    {
+      "name": "key",
+      "type": "STRING",
+      "sensitive": true,
+      "required": true
+    },
+    {
+      "name": "option",
+      "type": "ENUM",
+      "required": true,
+      "options": [
+        "encrypt",
+        "decrypt"
+      ]
+    }
+  ],
+  "capabilities": {
+    "category": "ENCRYPT",
+    "reversible": true,
+    "inputType": "STRING",
+    "outputType": "STRING",
+    "nullValues": "PRESERVE",
+    "blankValuePolicy": "SKIP",
+    "charset": "DEFAULT"
+  }
 }

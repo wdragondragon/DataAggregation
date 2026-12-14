@@ -18,7 +18,7 @@ public class Communication {
     /**
      * 运行状态 *
      */
-    private State state;
+    private volatile State state;
 
     /**
      * 所有的数值key-value对 *
@@ -46,6 +46,20 @@ public class Communication {
 
     public synchronized void reset() {
         this.init();
+    }
+
+    /**
+     * Latch a sanitized failure before returning to plugin code. A plugin may catch the
+     * exception or try to complete the job normally. Only pass a fixed diagnostic here.
+     */
+    public synchronized IllegalStateException failSafely(String diagnostic) {
+        IllegalStateException failure = new IllegalStateException(diagnostic);
+        if (state != State.KILLED && (state != State.FAILED || throwable == null)) {
+            throwable = failure;
+            timestamp = System.currentTimeMillis();
+            state = State.FAILED;
+        }
+        return failure;
     }
 
     private void init() {

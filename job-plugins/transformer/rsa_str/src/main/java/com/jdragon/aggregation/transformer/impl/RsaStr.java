@@ -7,9 +7,11 @@ import com.jdragon.aggregation.commons.element.Record;
 import com.jdragon.aggregation.commons.element.StringColumn;
 import com.jdragon.aggregation.commons.exception.AggregationException;
 import com.jdragon.aggregation.core.plugin.Transformer;
+import com.jdragon.aggregation.core.transformer.TransformerExecutionOptions;
 import com.jdragon.aggregation.transformer.TransformerErrorCode;
 import org.apache.commons.lang3.StringUtils;
-import java.util.Arrays;
+import java.nio.charset.Charset;
+import java.util.Map;
 
 /**
  * RSA加密
@@ -27,6 +29,12 @@ public class RsaStr extends Transformer {
 
     @Override
     public Record evaluate(Record record, Object... paras) {
+        return evaluate(record, Map.of(), paras);
+    }
+
+    @Override
+    public Record evaluate(Record record, Map<String, Object> context, Object... paras) {
+        TransformerExecutionOptions options = TransformerExecutionOptions.from(context);
         int columnIndex;
         String key;
         String option;
@@ -38,21 +46,21 @@ public class RsaStr extends Transformer {
             key = paras[1].toString();
             option = paras[2].toString();
         } catch (Exception e) {
-            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "paras:" + Arrays.asList(paras).toString() + " => " + e.getMessage());
+            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "Invalid transformer parameters");
         }
 
         Column column = record.getColumn(columnIndex);
         try {
             String oriValue = column.asString();
-            if (StringUtils.isBlank(oriValue)) {
+            if (oriValue == null || (!options.transformBlankValues() && StringUtils.isBlank(oriValue))) {
                 return record;
             } else {
                 //加密操作
                 if ("encrypt".equals(option)) {
-                    oriValue = encrypt(oriValue, key);
+                    oriValue = encrypt(oriValue, key, options.charset());
                 }//解密操作
                 else if ("decrypt".equals(option)) {
-                    oriValue = decrypt(oriValue, key);
+                    oriValue = decrypt(oriValue, key, options.charset());
                 }
                 record.setColumn(columnIndex, new StringColumn(oriValue));
             }
@@ -64,24 +72,20 @@ public class RsaStr extends Transformer {
 
     //加密操作
     private static String encrypt(String oriValue, String publicKey) throws Exception {
+        return encrypt(oriValue, publicKey, Charset.defaultCharset());
+    }
+
+    private static String encrypt(String oriValue, String publicKey, Charset charset) throws Exception {
         //公钥加密
-        return Base64.encode(rsaEncryption.encrypt(Base64.decode(publicKey), oriValue.getBytes()));
+        return Base64.encode(rsaEncryption.encrypt(Base64.decode(publicKey), oriValue.getBytes(charset)));
     }
 
     //解密操作
     private static String decrypt(String oriValue, String privateKey) throws Exception {
-        return new String(rsaEncryption.decrypt(Base64.decode(privateKey), Base64.decode(oriValue)));
+        return decrypt(oriValue, privateKey, Charset.defaultCharset());
     }
 
-
-    public static void main(String[] args) throws Exception {
-        //对方生成的公私密钥对。64整数位
-        //生成key http://web.chacuo.net/netrsakeypair
-        String publicKey = "MFwwDQYJKoZIhvcNAQEBBQADSwAwSAJBAO5gaoDJqqTq3CDnq5YBg1BJ2QYArlggYfftbGcLXaaxK1j9clAcpCXKROoivKgIvjy/mumKBCbtpPWqtI9pSq8CAwEAAQ==";
-        String privateKey = "MIIBVQIBADANBgkqhkiG9w0BAQEFAASCAT8wggE7AgEAAkEA7mBqgMmqpOrcIOerlgGDUEnZBgCuWCBh9+1sZwtdprErWP1yUBykJcpE6iK8qAi+PL+a6YoEJu2k9aq0j2lKrwIDAQABAkEAkIf1C1E7HfMotOrCppkUPUIJTBJtoxE/VUunRnMlvULTLcN3wIcXdmLU3rxtX3QC62QPdfqJ0l6261cAJUASQQIhAPc7A0svG5JvNXHpEB0DT0jC51jRYchxaUnxpBvKQrnNAiEA9tUBSAmPk+t/kZbxdPF1dk3waYJri8VWHZ4/Ue0yKmsCIBdPPhFBoMTerVhPFBDYNgpzLeLG4wRGBRpOqR1hpYblAiEAi8o+m4muottwuAeAX/aPy5yAV4DhX5s3FjcVLVTkYFkCICklRrL5R9d/NNAlQJMxYk7aYZxLI6dKUwilV0+PqL/W";
-        String s = encrypt("1", publicKey);
-        System.out.println(s);
-        s = decrypt(s, privateKey);
-        System.out.println(s);
+    private static String decrypt(String oriValue, String privateKey, Charset charset) throws Exception {
+        return new String(rsaEncryption.decrypt(Base64.decode(privateKey), Base64.decode(oriValue)), charset);
     }
 }

@@ -2,5 +2,44 @@
   "name": "date_mask",
   "class": "com.jdragon.aggregation.transformer.impl.DataMask",
   "description": "",
-  "developer": "jdragon"
+  "developer": "jdragon",
+  "contractVersion": "1.0",
+  "parameters": [
+    {
+      "name": "hideOrShow",
+      "type": "ENUM",
+      "required": true,
+      "options": [
+        "hide",
+        "show"
+      ]
+    },
+    {
+      "name": "beforeNum",
+      "type": "INTEGER",
+      "min": 0,
+      "defaultValue": 0
+    },
+    {
+      "name": "centerNum",
+      "type": "INTEGER",
+      "min": 0,
+      "defaultValue": 0
+    },
+    {
+      "name": "afterNum",
+      "type": "INTEGER",
+      "min": 0,
+      "defaultValue": 0
+    }
+  ],
+  "capabilities": {
+    "category": "MASK",
+    "reversible": false,
+    "inputType": "STRING",
+    "outputType": "STRING",
+    "nullValues": "PRESERVE",
+    "blankValuePolicy": "SKIP",
+    "charset": "DEFAULT"
+  }
 }

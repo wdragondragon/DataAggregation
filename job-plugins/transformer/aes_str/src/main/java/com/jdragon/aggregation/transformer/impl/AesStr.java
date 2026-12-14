@@ -9,11 +9,12 @@ import com.jdragon.aggregation.commons.element.Record;
 import com.jdragon.aggregation.commons.element.StringColumn;
 import com.jdragon.aggregation.commons.exception.AggregationException;
 import com.jdragon.aggregation.core.plugin.Transformer;
+import com.jdragon.aggregation.core.transformer.TransformerExecutionOptions;
 import com.jdragon.aggregation.transformer.TransformerErrorCode;
 import org.apache.commons.lang3.StringUtils;
 
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
+import java.nio.charset.Charset;
+import java.util.Map;
 
 /**
  * <p>
@@ -31,6 +32,12 @@ public class AesStr extends Transformer {
 
     @Override
     public Record evaluate(Record record, Object... paras) {
+        return evaluate(record, Map.of(), paras);
+    }
+
+    @Override
+    public Record evaluate(Record record, Map<String, Object> context, Object... paras) {
+        TransformerExecutionOptions options = TransformerExecutionOptions.from(context);
         int columnIndex;
         String key;
         String option;
@@ -42,13 +49,13 @@ public class AesStr extends Transformer {
             key = (String) paras[1];
             option = (String) paras[2];
         } catch (Exception e) {
-            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "paras:" + Arrays.asList(paras).toString() + " => " + e.getMessage());
+            throw AggregationException.asException(TransformerErrorCode.TRANSFORMER_ILLEGAL_PARAMETER, "Invalid transformer parameters");
         }
 
         Column column = record.getColumn(columnIndex);
         try {
             String oriValue = column.asString();
-            if (StringUtils.isBlank(oriValue)) {
+            if (oriValue == null || (!options.transformBlankValues() && StringUtils.isBlank(oriValue))) {
                 return record;
             } else {
                 byte[] keyBytes = Base64.decode(key);
@@ -57,7 +64,7 @@ public class AesStr extends Transformer {
                     oriValue = encrypt(oriValue, keyBytes);
                 }//解密操作
                 else if ("decrypt".equals(option)) {
-                    oriValue = decrypt(oriValue, keyBytes);
+                    oriValue = decrypt(oriValue, keyBytes, options.charset());
                 }
                 record.setColumn(columnIndex, new StringColumn(oriValue));
             }
@@ -77,19 +84,13 @@ public class AesStr extends Transformer {
 
     //解密操作
     public static String decrypt(String content, byte[] keyBytes) {
+        return decrypt(content, keyBytes, Charset.defaultCharset());
+    }
+
+    private static String decrypt(String content, byte[] keyBytes, Charset charset) {
         byte[] keyByte = SecureUtil.generateKey(SymmetricAlgorithm.AES.getValue(), keyBytes).getEncoded();
         AES aes = SecureUtil.aes(keyByte);
         byte[] decrypt = aes.decrypt(Base64.decode(content));
-        return new String(decrypt);
-    }
-
-    public static void main(String[] args) {
-        //key 必须16位
-        byte[] keyBytes = "1234567890123456".getBytes(StandardCharsets.UTF_8);
-        String content = "1";
-        String encrypt = encrypt(content, keyBytes);
-        System.out.println(encrypt);
-        String decrypt = decrypt(encrypt, keyBytes);
-        System.out.println(decrypt);
+        return new String(decrypt, charset);
     }
 }

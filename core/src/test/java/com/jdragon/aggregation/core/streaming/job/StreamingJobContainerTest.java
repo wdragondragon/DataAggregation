@@ -10,6 +10,9 @@ import com.jdragon.aggregation.core.plugin.RecordReceiver;
 import com.jdragon.aggregation.core.plugin.RecordSender;
 import com.jdragon.aggregation.core.plugin.spi.Reader;
 import com.jdragon.aggregation.core.plugin.spi.Writer;
+import com.jdragon.aggregation.core.statistics.communication.Communication;
+import com.jdragon.aggregation.core.statistics.communication.CommunicationTool;
+import com.jdragon.aggregation.core.transformer.TransformerRuntime;
 import com.jdragon.aggregation.core.transport.record.DefaultRecord;
 import com.jdragon.aggregation.pluginloader.constant.SystemConstants;
 import org.junit.After;
@@ -99,6 +102,82 @@ public class StreamingJobContainerTest {
         assertEquals(1, source.commitCount.get());
         assertEquals(0, source.abortCount.get());
         assertEquals("batch-1", container.getLastCommittedCheckpoint().getBatchId());
+    }
+
+    @Test
+    public void retryRebuildsChainOnFreshInputAndCommitsOnlyTheSuccessfulAttempt() {
+        StreamingBatch batch = batch("batch-final", "abcdef");
+        TestSource source = new TestSource(batch);
+        Configuration config = configuration();
+        config.set("transformer", List.of(Map.of("name", "dx_substr", "failurePolicy", "FAIL_FAST",
+                "parameter", Map.of("columnIndex", 0, "paras", List.of("1", "3")))));
+        StreamingJobContainer container = new StreamingJobContainer(config, source);
+        AtomicInteger compiled = new AtomicInteger();
+        AtomicInteger transformed = new AtomicInteger();
+        AtomicInteger retries = new AtomicInteger();
+        AtomicInteger committedRows = new AtomicInteger();
+        List<String> writes = Collections.synchronizedList(new ArrayList<>());
+        container.setTransformerRuntime(new TransformerRuntime() {
+            @Override public void initialize() { compiled.incrementAndGet(); }
+            @Override public void verify(int count) { assertEquals(1, count); }
+            @Override public void afterStep(int ordinal, Record row) { transformed.incrementAndGet(); }
+            @Override public boolean suppressDirtyRecords() { return true; }
+        });
+        container.setRecordGuard(row -> assertEquals("bcd", row.getColumn(0).asString()));
+        container.addConsumerPlugin(PluginType.WRITER, (writerConfig, peer) -> new Writer.Job() {
+            @Override public void startWrite(RecordReceiver receiver) {
+                Record row = receiver.getFromReader();
+                writes.add(row.getColumn(0).asString());
+                if (writes.size() == 1) throw new IllegalStateException("synthetic writer rollback");
+                assertTrue(receiver.getFromReader() == null);
+            }
+        });
+        container.setListener(new StreamingJobListener() {
+            @Override public void onBatchRetry(StreamingBatch current, int attempt, Throwable failure) {
+                retries.incrementAndGet();
+            }
+            @Override public void onBatchCommitted(StreamingBatch current, Communication stats, long duration) {
+                committedRows.addAndGet(Math.toIntExact(CommunicationTool.getWriteSucceedRecords(stats)));
+                container.requestStop();
+            }
+        });
+        container.start();
+        assertEquals(List.of("bcd", "bcd"), writes);
+        assertEquals("abcdef", batch.getRecords().get(0).getColumn(0).asString());
+        assertEquals(2, compiled.get());
+        assertEquals(2, transformed.get());
+        assertEquals(1, retries.get());
+        assertEquals(1, committedRows.get());
+        assertEquals(1, source.commitCount.get());
+    }
+
+    @Test
+    public void rejectedStepIsNotCommittedOrExposedToAWriter() {
+        TestSource source = new TestSource(batch("denied", "abcdef"));
+        Configuration config = configuration();
+        config.set("streaming.batchRetryCount", 0);
+        config.set("transformer", List.of(Map.of("name", "dx_substr",
+                "parameter", Map.of("columnIndex", 0, "paras", List.of("1", "3")))));
+        StreamingJobContainer container = new StreamingJobContainer(config, source);
+        container.setTransformerRuntime(new TransformerRuntime() {
+            @Override public void afterStep(int ordinal, Record row) { throw new IllegalArgumentException("private"); }
+            @Override public boolean suppressDirtyRecords() { return true; }
+        });
+        AtomicInteger writes = new AtomicInteger();
+        container.addConsumerPlugin(PluginType.WRITER, (writerConfig, peer) -> new Writer.Job() {
+            @Override public void startWrite(RecordReceiver receiver) {
+                while (receiver.getFromReader() != null) writes.incrementAndGet();
+            }
+        });
+        try {
+            container.start();
+            fail();
+        } catch (StreamingExecutionException expected) {
+            for (Throwable t = expected; t != null; t = t.getCause()) assertFalse(t.toString().contains("private"));
+        }
+        assertEquals(0, writes.get());
+        assertEquals(0, source.commitCount.get());
+        assertEquals(1, source.abortCount.get());
     }
 
     @Test

@@ -2,5 +2,38 @@
   "name": "string_cut",
   "class": "com.jdragon.aggregation.transformer.impl.StringCut",
   "description": "",
-  "developer": "jdragon"
+  "developer": "jdragon",
+  "contractVersion": "1.0",
+  "parameters": [
+    {
+      "name": "saveOrDelete",
+      "type": "ENUM",
+      "required": true,
+      "options": [
+        "save",
+        "delete"
+      ]
+    },
+    {
+      "name": "beforeNum",
+      "type": "INTEGER",
+      "min": 0,
+      "defaultValue": 0
+    },
+    {
+      "name": "afterNum",
+      "type": "INTEGER",
+      "min": 0,
+      "defaultValue": 0
+    }
+  ],
+  "capabilities": {
+    "category": "MASK",
+    "reversible": false,
+    "inputType": "STRING",
+    "outputType": "STRING",
+    "nullValues": "PRESERVE",
+    "blankValuePolicy": "SKIP",
+    "charset": "DEFAULT"
+  }
 }

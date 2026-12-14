@@ -7,6 +7,8 @@ import com.jdragon.aggregation.core.enums.Key;
 import com.jdragon.aggregation.core.enums.State;
 import com.jdragon.aggregation.core.plugin.AbstractJobPlugin;
 import com.jdragon.aggregation.core.plugin.CustomPluginCreator;
+import com.jdragon.aggregation.core.plugin.RecordGuard;
+import com.jdragon.aggregation.core.plugin.TaskPluginCollector;
 import com.jdragon.aggregation.core.plugin.Transformer;
 import com.jdragon.aggregation.core.plugin.spi.reporter.JobPointReporter;
 import com.jdragon.aggregation.core.plugin.PluginType;
@@ -16,7 +18,10 @@ import com.jdragon.aggregation.core.statistics.communication.CommunicationTool;
 import com.jdragon.aggregation.core.taskgroup.runner.AbstractRunner;
 import com.jdragon.aggregation.core.taskgroup.runner.ReaderRunner;
 import com.jdragon.aggregation.core.taskgroup.runner.WriterRunner;
+import com.jdragon.aggregation.core.transformer.ParamsKey;
 import com.jdragon.aggregation.core.transformer.TransformerExecution;
+import com.jdragon.aggregation.core.transformer.TransformerFailurePolicy;
+import com.jdragon.aggregation.core.transformer.TransformerRuntime;
 import com.jdragon.aggregation.core.transport.channel.Channel;
 import com.jdragon.aggregation.core.transport.channel.memory.MemoryChannel;
 import com.jdragon.aggregation.core.transport.exchanger.BufferedRecordExchanger;
@@ -74,6 +79,11 @@ public class JobContainer {
     private PluginRuntimeSession pluginRuntimeSession;
 
     private final Map<String, Object> runContext = new HashMap<>();
+    private RecordGuard recordGuard;
+    private TransformerRuntime transformerRuntime;
+
+    public void setRecordGuard(RecordGuard guard) { this.recordGuard = guard; }
+    public void setTransformerRuntime(TransformerRuntime runtime) { this.transformerRuntime = runtime; }
 
     public static void main(String[] args) {
         Configuration configuration = Configuration.from(new File("C:\\dev\\ideaProject\\DataAggregation\\core\\src\\main\\resources\\kafkareader.json"));
@@ -102,7 +112,11 @@ public class JobContainer {
 
             startTime = System.currentTimeMillis();
 
-            log.info("start job from configuration: \n{}", filterSensitiveConfiguration(configuration.clone()).beautify());
+            if (transformerRuntime == null) {
+                log.info("start job from configuration: \n{}", filterSensitiveConfiguration(configuration.clone()).beautify());
+            } else {
+                log.info("start job with transformer runtime");
+            }
             // 初始化全局channel 和 communication
             Communication jobCommunication = new Communication();
             this.jobCommunication = jobCommunication;
@@ -122,8 +136,12 @@ public class JobContainer {
                 this.startJob(configuration, channel, jobCommunication, jobPointReporter);
                 // 持续输出作业状态
                 this.holdDoStat(jobCommunication, configuration);
+            } catch (LinkageError failure) {
+                if (transformerRuntime != null && transformerRuntime.suppressDirtyRecords()) {
+                    throw jobCommunication.failSafely("Job execution failed");
+                }
+                throw failure;
             } catch (RuntimeException e) {
-                log.error("", e);
                 if (cancellationRequested.get()) {
                     if (jobCommunication.getThrowable() == null) {
                         jobCommunication.setThrowable(new InterruptedException("JobContainer cancelled"));
@@ -131,6 +149,10 @@ public class JobContainer {
                     jobCommunication.setState(State.KILLED);
                     return;
                 }
+                if (transformerRuntime != null && transformerRuntime.suppressDirtyRecords()) {
+                    throw jobCommunication.failSafely("Job execution failed");
+                }
+                log.error("", e);
                 if (jobCommunication.getThrowable() == null) {
                     jobCommunication.setThrowable(e);
                 }
@@ -211,7 +233,7 @@ public class JobContainer {
 
         List<TransformerExecution> transformerExecutions;
         try {
-            transformerExecutions = TransformerUtil.buildTransformerInfo(configuration, customTransformers);
+            transformerExecutions = TransformerUtil.buildTransformerInfo(configuration, customTransformers, transformerRuntime);
         } catch (Exception e) {
             throw AggregationException.asException(FrameworkErrorCode.RUNTIME_ERROR, "transformer init error " + e.getMessage(), e);
         }
@@ -309,31 +331,52 @@ public class JobContainer {
     }
 
     private Thread initExecThread(long jobId, AbstractJobPlugin jobPlugin,
-                                  List<TransformerExecution> transformerExecutions, String taskCollectorClass,
+                                  List<TransformerExecution> steps, String taskCollectorClass,
                                   Communication jobCommunication, Channel channel, JobPointReporter jobPointReporter) {
         IPluginType pluginType = jobPlugin.getPluginType();
         Configuration configuration = jobPlugin.getPluginJobConf();
-        AbstractTaskPluginCollector pluginCollector = ClassUtil.instantiate(
-                taskCollectorClass, AbstractTaskPluginCollector.class,
-                configuration, jobCommunication,
-                pluginType);
+        boolean suppress = transformerRuntime != null && transformerRuntime.suppressDirtyRecords();
+        boolean failFast = steps.stream().anyMatch(s -> s.getFailurePolicy() == TransformerFailurePolicy.FAIL_FAST);
+        TaskPluginCollector pluginCollector = suppress ? null : ClassUtil.instantiate(
+                taskCollectorClass, AbstractTaskPluginCollector.class, configuration, jobCommunication, pluginType);
+        if (suppress || failFast) {
+            pluginCollector = new SafeTaskPluginCollector(jobCommunication, pluginType, pluginCollector);
+        }
         jobPlugin.setTaskPluginCollector(pluginCollector);
         jobPlugin.setJobPointReporter(jobPointReporter);
 
         AbstractRunner runner;
         if (pluginType == PluginType.READER) {
             ReaderRunner readerRunner = new ReaderRunner(jobPlugin);
-            readerRunner.setRecordSender(new BufferedRecordTransformerExchanger(channel, jobCommunication, pluginCollector, transformerExecutions));
+            BufferedRecordTransformerExchanger sender = new BufferedRecordTransformerExchanger(channel, jobCommunication, pluginCollector, steps);
+            sender.setTransformerRuntime(transformerRuntime);
+            readerRunner.setRecordSender(sender);
             this.readerRunner = readerRunner;
             runner = readerRunner;
         } else {
             WriterRunner writerRunner = new WriterRunner(jobPlugin);
-            writerRunner.setRecordReceiver(new BufferedRecordExchanger(channel));
+            writerRunner.setRecordReceiver(new BufferedRecordExchanger(channel) {
+                @Override public com.jdragon.aggregation.commons.element.Record getFromReader() {
+                    com.jdragon.aggregation.commons.element.Record row = super.getFromReader();
+                    if ((suppress || failFast) && jobCommunication.getState() == State.FAILED) {
+                        throw new IllegalStateException("Job already failed");
+                    }
+                    if (row != null && recordGuard != null) {
+                        try {
+                            recordGuard.validate(row);
+                        } catch (RuntimeException | LinkageError failure) {
+                            throw jobCommunication.failSafely("Output validation failed");
+                        }
+                    }
+                    return row;
+                }
+            });
             this.writerRunner = writerRunner;
             runner = writerRunner;
         }
         runner.setJobId(jobId);
         runner.setRunnerCommunication(jobCommunication);
+        runner.setSuppressDirtyRecords(suppress);
         Runnable runtimeBoundRunner = pluginRuntimeSession == null ? runner : pluginRuntimeSession.bind(runner);
         Thread runThread = MdcTaskDecorator.newThread(runtimeBoundRunner,
                 String.format("DataAggregation-Thread-%s-%d", pluginType.getName(), jobId));
@@ -408,6 +451,23 @@ public class JobContainer {
     }
 
     public static Configuration filterSensitiveConfiguration(Configuration configuration) {
+        // Positional plugin arguments and scripts can contain credentials even when
+        // their paths have no sensitive names. Print the operation and column only.
+        if (configuration.get(ParamsKey.JOB_TRANSFORMER) instanceof List<?> steps) {
+            List<Map<String, Object>> descriptions = new ArrayList<>(steps.size());
+            for (Object step : steps) {
+                Map<String, Object> description = new LinkedHashMap<>();
+                if (step instanceof Map<?, ?> entry) {
+                    if (entry.get("name") instanceof String name) description.put("name", name);
+                    if (entry.get("parameter") instanceof Map<?, ?> parameters
+                            && parameters.get("columnIndex") instanceof Number index) {
+                        description.put("parameter", Map.of("columnIndex", index));
+                    }
+                }
+                descriptions.add(description);
+            }
+            configuration.set(ParamsKey.JOB_TRANSFORMER, descriptions);
+        }
         Set<String> keys = configuration.getKeys();
         for (final String key : keys) {
             boolean isSensitive = StringUtils.endsWithIgnoreCase(key, "password")

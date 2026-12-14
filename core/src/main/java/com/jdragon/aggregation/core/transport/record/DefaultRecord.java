@@ -149,11 +149,11 @@ public class DefaultRecord implements Record, Cloneable {
     @Override
     public DefaultRecord clone() throws CloneNotSupportedException {
         DefaultRecord clone = new DefaultRecord();
-        List<Column> list = new ArrayList<Column>();
+        // A business transformer may immediately replace a cloned column. Restore the
+        // counters as columns are copied, otherwise the old value is deducted from zero.
         for (Column column : columns) {
-            list.add(column.clone());
+            clone.addColumn(column == null ? null : column.clone());
         }
-        clone.columns = list;
         return clone;
     }
 

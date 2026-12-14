@@ -16,6 +16,8 @@ public class TransformerExecution {
 
     private final TransformerInfo transformerInfo;
 
+    private final TransformerFailurePolicy failurePolicy;
+
     /**
      * 参数采取延迟检查
      */
@@ -24,8 +26,14 @@ public class TransformerExecution {
     private boolean isChecked = false;
 
     public TransformerExecution(TransformerInfo transformerInfo, TransformerExecutionParas transformerExecutionParas) {
+        this(transformerInfo, transformerExecutionParas, TransformerFailurePolicy.COLLECT_DIRTY);
+    }
+
+    public TransformerExecution(TransformerInfo transformerInfo, TransformerExecutionParas transformerExecutionParas,
+                                TransformerFailurePolicy failurePolicy) {
         this.transformerExecutionParas = transformerExecutionParas;
         this.transformerInfo = transformerInfo;
+        this.failurePolicy = java.util.Objects.requireNonNull(failurePolicy);
     }
 
 
