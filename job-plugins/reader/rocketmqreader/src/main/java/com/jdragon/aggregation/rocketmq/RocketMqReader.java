@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 public class RocketMqReader extends Reader.Job {
@@ -55,7 +54,6 @@ public class RocketMqReader extends Reader.Job {
 
     @Override
     public void startRead(RecordSender recordSender) {
-        AtomicLong dataCount = new AtomicLong(0);
         AtomicInteger retry = new AtomicInteger(0);
         long startTime = System.currentTimeMillis();
         try {
@@ -67,20 +65,15 @@ public class RocketMqReader extends Reader.Job {
                     return false;
                 }
                 for (MessageExt record : records) {
-                    String value = record.toString();
+                    Record oneRecord;
                     try {
-                        if (dataCount.incrementAndGet() < 5) {
-                            LOG.info("打印第{}条数据：{}", dataCount.get(), value);
-                        }
-                        Record oneRecord = buildOneRecord(recordSender, value);
-                        //如果返回值不等于null表示不是异常消息。
-                        if (oneRecord != null) {
-                            recordSender.sendToWriter(oneRecord);
-                        }
+                        oneRecord = buildOneRecord(recordSender, record.toString());
                     } catch (Exception e) {
-                        LOG.error("解析数据异常，数据详情：{}", value, e);
+                        LOG.warn("RocketMQ record parse failed: {}", e.getClass().getSimpleName());
                         super.getTaskPluginCollector().collectDirtyRecord(recordSender.createRecord(), e);
+                        continue;
                     }
+                    if (oneRecord != null) recordSender.sendToWriter(oneRecord);
                 }
                 if (records.isEmpty()) {
                     LOG.info("read records is empty, try read [{}] times", retry.incrementAndGet());
@@ -124,7 +117,7 @@ public class RocketMqReader extends Reader.Job {
         Record record = recordSender.createRecord();
         String[] splits = value.split(this.split);
         if (splits.length != count) {
-            throw new Exception("解析数据与字段数量不相符:" + value);
+            throw new Exception("解析数据与字段数量不相符");
         }
         parseOrders(Arrays.asList(splits), record);
         return record;
@@ -153,7 +146,7 @@ public class RocketMqReader extends Reader.Job {
             }
         }
         if (datas.size() != count) {
-            throw new Exception("解析数据与字段数量不相符:" + value);
+            throw new Exception("解析数据与字段数量不相符");
         }
         for (String data : datas) {
             record.addColumn(new StringColumn(data));

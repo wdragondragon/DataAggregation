@@ -64,15 +64,17 @@ public class KafkaReader extends Reader.Job implements StreamingSource {
                                 currentCount, consumerRecord.topic(), consumerRecord.partition(),
                                 consumerRecord.offset());
                     }
+                    Record record;
                     try {
-                        Record record = parser.parse(consumerRecord.value());
-                        recordSender.sendToWriter(record);
+                        record = parser.parse(consumerRecord.value());
                     } catch (Exception failure) {
                         LOG.warn("Kafka record parse failed at {}-{} offset {}: {}",
                                 consumerRecord.topic(), consumerRecord.partition(), consumerRecord.offset(),
-                                safeMessage(failure));
+                                failure.getClass().getSimpleName());
                         super.getTaskPluginCollector().collectDirtyRecord(recordSender.createRecord(), failure);
+                        continue;
                     }
+                    recordSender.sendToWriter(record);
                 }
                 if (records.isEmpty()) {
                     int polls = emptyPollCount.incrementAndGet();
@@ -120,12 +122,4 @@ public class KafkaReader extends Reader.Job implements StreamingSource {
         LOG.info("Kafka reader closed");
     }
 
-    private static String safeMessage(Throwable failure) {
-        if (failure == null) {
-            return "unknown error";
-        }
-        String message = failure.getMessage();
-        return message == null || message.trim().isEmpty()
-                ? failure.getClass().getSimpleName() : message;
-    }
 }

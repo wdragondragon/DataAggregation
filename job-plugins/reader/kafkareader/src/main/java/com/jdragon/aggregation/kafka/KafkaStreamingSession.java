@@ -374,7 +374,7 @@ final class KafkaStreamingSession implements StreamingSession, QueueCheckpointRe
             } catch (Exception failure) {
                 dirtyRecords.incrementAndGet();
                 LOG.warn("Kafka record parse failed at {}-{} offset {}: {}",
-                        record.topic(), record.partition(), record.offset(), safeMessage(failure));
+                        record.topic(), record.partition(), record.offset(), failure.getClass().getSimpleName());
             }
         }
         recordsRead.addAndGet(selected.size());
