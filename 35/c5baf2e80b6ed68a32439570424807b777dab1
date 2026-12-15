@@ -1,0 +1,33 @@
+job-plugins/reader/rocketmqreader/src/main/java/com/jdragon/aggregation/rocketmq/RocketMqReader.java
+  s_2270677ca6db0d::t_1ac6ced0230a4a 68,70,72,74,76,120,149
+job-plugins/reader/kafkareader/src/main/java/com/jdragon/aggregation/kafka/KafkaReader.java
+  s_2270677ca6db0d::t_1ac6ced0230a4a 67,69,73,75,77
+job-plugins/reader/kafkareader/src/main/java/com/jdragon/aggregation/kafka/KafkaStreamingSession.java
+  s_2270677ca6db0d::t_c0d0a218418df2 377
+job-plugins/reader/consistencyreader/src/main/java/com/jdragon/aggregation/core/consistency/SortMergeConsistencyReader.java
+  s_8182d00c8354d0::t_492cc363f13491 16-17,28-41,62-69,77,85-86,89,94-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "35c5baf2e80b6ed68a32439570424807b777dab1",
+  "prompts": {},
+  "sessions": {
+    "s_2270677ca6db0d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731a-28c3-7d03-a22f-ad42d351313a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    },
+    "s_8182d00c8354d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a253a7-985d-7f32-8bb5-05461efc09ae",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    }
+  }
+}
