@@ -1,0 +1,24 @@
+core/transformer-execution.md
+  s_2270677ca6db0d::t_fce692b6c5bab0 1-44,46-56,58,60,62,64-67,69-70,73,87-89,103,116,118,129,133,135
+  s_2270677ca6db0d::t_92027ba8ccc109 45,57,59,61,63,68,71-72,90-102,104-115,117,119-128,130-132,134,136-143
+  s_2270677ca6db0d::t_0060183a1b9d3b 74-86
+  s_2270677ca6db0d::t_f82c473094ab8f 144
+core/src/test/java/com/jdragon/aggregation/core/job/LegacyTransformerBenchmark.java
+  s_2270677ca6db0d::t_d767fd1f06ecfa 1-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8f24252943271a8b5decbbc61c642eaaed4bbbb1",
+  "prompts": {},
+  "sessions": {
+    "s_2270677ca6db0d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2731a-28c3-7d03-a22f-ad42d351313a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    }
+  }
+}
