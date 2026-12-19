@@ -27,19 +27,19 @@ public class DataMask extends Transformer {
         try {
             if (paras == null || paras.length != 5) throw new IllegalArgumentException();
             int index = (Integer) paras[0];
-            String mode = paras[1].toString();
+            String hideOrShow = paras[1].toString();
             String input = record.getColumn(index).asString();
             if (input == null || (!options.transformBlankValues() && StringUtils.isBlank(input))) return record;
-            boolean show = "show".equals(mode);
-            if (!show && !"hide".equals(mode)) {
+            boolean show = "show".equals(hideOrShow);
+            if (!show && !"hide".equals(hideOrShow)) {
                 if (context == null || context.isEmpty()) return record;
                 throw new IllegalArgumentException();
             }
-            int before = count(paras[2]);
-            int center = count(paras[3]);
-            int after = count(paras[4]);
+            int beforeNum = count(paras[2]);
+            int centerNum = count(paras[3]);
+            int afterNum = count(paras[4]);
             int size = input.codePointCount(0, input.length());
-            long total = (long) before + center + after;
+            long total = (long) beforeNum + centerNum + afterNum;
             if (total == 0) {
                 if (options.maskShortValues()) throw new IllegalArgumentException();
                 return record;
@@ -48,11 +48,11 @@ public class DataMask extends Transformer {
                 if (options.maskShortValues()) record.setColumn(index, new StringColumn("******"));
                 return record;
             }
-            int start = Math.max(0, size / 2 - center / 2);
+            int start = Math.max(0, size / 2 - centerNum / 2);
             StringBuilder result = new StringBuilder(input.length());
             for (int i = 0, offset = 0; i < size; i++) {
                 int ch = input.codePointAt(offset);
-                boolean selected = i < before || i >= size - after || (i >= start && i - start < center);
+                boolean selected = i < beforeNum || i >= size - afterNum || (i >= start && i - start < centerNum);
                 result.appendCodePoint(selected == show ? ch : '*');
                 offset += Character.charCount(ch);
             }

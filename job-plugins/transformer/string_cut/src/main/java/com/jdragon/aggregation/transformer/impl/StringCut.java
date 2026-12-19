@@ -25,26 +25,26 @@ public class StringCut extends Transformer {
         try {
             if (paras == null || paras.length != 4) throw new IllegalArgumentException();
             int index = (Integer) paras[0];
-            String mode = paras[1].toString();
+            String saveOrDelete = paras[1].toString();
             String text = record.getColumn(index).asString();
             if (text == null || (!options.transformBlankValues() && StringUtils.isBlank(text))) return record;
-            boolean save = "save".equals(mode);
-            if (!save && !"delete".equals(mode)) {
+            boolean save = "save".equals(saveOrDelete);
+            if (!save && !"delete".equals(saveOrDelete)) {
                 if (context == null || context.isEmpty()) return record;
                 throw new IllegalArgumentException();
             }
-            int before = count(paras[2]);
-            int after = count(paras[3]);
+            int beforeNum = count(paras[2]);
+            int afterNum = count(paras[3]);
             String result;
-            if (before == 0 && after == 0) {
+            if (beforeNum == 0 && afterNum == 0) {
                 if (options.maskShortValues()) throw new IllegalArgumentException();
                 return record;
-            } else if (text.codePointCount(0, text.length()) <= (long) before + after) {
+            } else if (text.codePointCount(0, text.length()) <= (long) beforeNum + afterNum) {
                 if (save && !options.maskShortValues()) return record;
                 result = save ? "******" : "";
             } else {
-                int start = text.offsetByCodePoints(0, before);
-                int end = text.offsetByCodePoints(text.length(), -after);
+                int start = text.offsetByCodePoints(0, beforeNum);
+                int end = text.offsetByCodePoints(text.length(), -afterNum);
                 result = save ? text.substring(0, start) + text.substring(end) : text.substring(start, end);
             }
             record.setColumn(index, new StringColumn(result));
