@@ -1,0 +1,21 @@
+job-plugins/transformer/date_mask/src/main/java/com/jdragon/aggregation/transformer/impl/DataMask.java
+  s_9cd82a5ac4d2f6::t_3cc092517e14b0 30,33-34,38-40,42,51,55
+job-plugins/transformer/string_cut/src/main/java/com/jdragon/aggregation/transformer/impl/StringCut.java
+  s_9cd82a5ac4d2f6::t_3cc092517e14b0 28,31-32,36-37,39,42,46-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3c734ecbdb607b4c4d83cf5fa5afc17d5a8ccb7c",
+  "prompts": {},
+  "sessions": {
+    "s_9cd82a5ac4d2f6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a286d3-ab14-75a1-9659-3bafd488bd41",
+        "model": "auto/gpt-6.2-sol"
+      },
+      "human_author": "jdragon <jdraong9527@gmail.com>"
+    }
+  }
+}
