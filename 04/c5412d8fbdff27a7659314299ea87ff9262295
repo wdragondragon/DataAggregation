@@ -1,0 +1,14 @@
+data-aggregation-studio
+  h_c1bc3e705dcd4c 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "04c5412d8fbdff27a7659314299ea87ff9262295",
+  "prompts": {},
+  "humans": {
+    "h_c1bc3e705dcd4c": {
+      "author": "jdragon <jdraong9527@gmail.com>"
+    }
+  }
+}
